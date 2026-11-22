@@ -364,3 +364,29 @@
   frame.addEventListener("load", function () { try { frame.contentWindow.focus(); } catch (x) {} });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) hide(); });
 })();
+
+/* 산업안전디자인 국회 세미나 전자책 팝업 (forum/2026-industrial-safety-design/) */
+(function () {
+  var sheet = document.getElementById("bookSheet");
+  if (!sheet) return;
+  var frame = document.getElementById("bookFrame"), close = document.getElementById("bookClose");
+  var src = "forum/2026-industrial-safety-design/";
+  function show(e) {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;   // 새 탭 열기는 그대로
+    if (e) e.preventDefault();
+    if (!frame.getAttribute("src")) frame.src = src;
+    sheet.hidden = false;
+    document.body.classList.add("lab-lock");
+    requestAnimationFrame(function () { sheet.classList.add("open"); });
+    setTimeout(function () { try { frame.focus(); } catch (x) {} }, 300);
+  }
+  function hide() {
+    sheet.classList.remove("open");
+    document.body.classList.remove("lab-lock");
+    setTimeout(function () { sheet.hidden = true; }, 350);
+  }
+  [].forEach.call(document.querySelectorAll("[data-book-open]"), function (el) { el.addEventListener("click", show); });
+  close.addEventListener("click", hide);
+  frame.addEventListener("load", function () { try { frame.contentWindow.focus(); } catch (x) {} });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) hide(); });
+})();
