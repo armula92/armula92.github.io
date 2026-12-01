@@ -8,7 +8,8 @@ import io, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 from PIL import Image, ImageOps
 
-COUNT = 6
+COUNT = 6          # 첫 화면 "연구실 소식" 격자 (About 위)
+NEWS = 12          # 아래쪽 News 「소식」 칸: 사진 6개 + 목록 6개
 API = "https://graph.facebook.com/v21.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(ROOT, "assets/img/fb")
@@ -49,6 +50,35 @@ def title_of(p):
     return "사진 소식"
 
 
+PREFIX = re.compile(r"^\s*(SPD\s*Lab\.?|SPD\s*LAB\.?)\s*[-_:·.]*\s*", re.I)
+CATS = [("Award", r"수상|대상|장관상|표창|어워드|award"), ("Book", r"아카이브|발간|저서|전자책|책자"),
+        ("Forum", r"포럼|forum"), ("Seminar", r"세미나|seminar|심포지엄"), ("Workshop", r"워크샵|워크숍|workshop"),
+        ("Degree", r"학위|졸업|입학|박사과정|석사과정"), ("Talk", r"발제|특강|강연|강의|발표"), ("MOU", r"협약|MOU"),
+        ("Project", r"프로젝트|실험실|공모|용역")]
+
+
+def headline_of(p, limit=80):
+    """News 칸에 쓰는 긴 제목: 첫 줄(너무 짧으면 다음 줄까지), 'SPD Lab.' 머리말과 해시태그·링크 제거."""
+    msg = (p.get("message") or "").strip()
+    lines = [re.sub(r"https?://\S+|#\S+", "", l).strip() for l in msg.splitlines()]
+    lines = [l for l in lines if l]
+    if not lines:
+        return title_of(p)
+    t = PREFIX.sub("", lines[0]).strip(" -–—·:|\"'“”_")
+    if len(t) < 16 and len(lines) > 1:
+        t = (t + " " + lines[1]).strip()
+    t = t or title_of(p)
+    return t if len(t) <= limit else t[:limit - 1].rstrip() + "…"
+
+
+def category_of(p):
+    msg = p.get("message") or ""
+    for name, pat in CATS:
+        if re.search(pat, msg, re.I):
+            return name
+    return "News"
+
+
 def is_profile_change(p):
     """Cover/profile picture updates are not news — skip them."""
     return any(COVER.search(a.get("title") or "") for a in (p.get("attachments") or {}).get("data", []))
@@ -70,10 +100,10 @@ def main():
     global PAGE_NAME
     PAGE_NAME = json.loads(get(f"{API}/{page}?" + urllib.parse.urlencode({"fields": "name", "access_token": token}))).get("name", "")
     data = json.loads(get(f"{API}/{page}/posts?{q}")).get("data", [])
-    posts = [p for p in data if p.get("permalink_url") and not is_profile_change(p)][:COUNT]
+    posts = [p for p in data if p.get("permalink_url") and not is_profile_change(p)][:max(COUNT, NEWS)]
 
     os.makedirs(IMG_DIR, exist_ok=True)
-    keep, items = set(), []
+    keep, items, news = set(), [], []
     for p in posts:
         pid = p["id"].replace("_", "-")
         img = None
@@ -85,18 +115,21 @@ def main():
             keep.add(name)
             img = name
         d = datetime.fromisoformat(p["created_time"].replace("+0000", "+00:00")).astimezone(KST)
-        items.append({"t": title_of(p), "d": f"{d:%Y.%m.%d}", "u": p["permalink_url"], "i": img})
-    for f in os.listdir(IMG_DIR):                      # drop images of posts no longer in the latest six
+        if len(items) < COUNT:
+            items.append({"t": title_of(p), "d": f"{d:%Y.%m.%d}", "u": p["permalink_url"], "i": img})
+        if len(news) < NEWS:
+            news.append({"t": headline_of(p), "c": category_of(p), "d": f"{d:%Y.%m.%d}", "u": p["permalink_url"], "i": img})
+    for f in os.listdir(IMG_DIR):                      # drop images of posts no longer in the latest twelve
         if f not in keep:
             os.remove(os.path.join(IMG_DIR, f))
 
-    payload = {"page": f"https://www.facebook.com/{page}", "posts": items}
+    payload = {"page": f"https://www.facebook.com/{page}", "posts": items, "news": news}
     new = "/* 자동 생성 — tools/fb_sync.py (Facebook 페이지 최근 게시물). 직접 고치지 마세요. */\nwindow.SPD_FB = " + \
           json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     old = open(DATA, encoding="utf-8").read() if os.path.exists(DATA) else ""
     if new != old:
         open(DATA, "w", encoding="utf-8").write(new)
-        print(f"updated: {len(items)} posts")
+        print(f"updated: {len(items)} posts, {len(news)} news")
     else:
         print("no change")
 

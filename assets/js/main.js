@@ -315,6 +315,27 @@
     $("#fbLatest").hidden = false;
     observeReveal($$(".rv", $("#fbLatest")));
   }
+  /* ---------- News 「소식」 칸: Facebook 최근 소식 (사진 6개 + 목록) ---------- */
+  var newsFb = $("#newsFb"), newsList = $("#newsList");
+  if (FB && FB.news && FB.news.length && newsFb) {
+    var escN = function (s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var withImg = FB.news.filter(function (p) { return p.i; }).slice(0, 6);
+    var rest = FB.news.filter(function (p) { return withImg.indexOf(p) < 0; });
+    newsFb.innerHTML = withImg.map(function (p, k) {
+      return '<a href="' + escN(p.u) + '" target="_blank" rel="noopener" class="rv' + ["", " d1", " d2"][k % 3] + '">' +
+        '<figure class="ph"><img src="assets/img/fb/' + escN(p.i) + '" alt="" loading="lazy"></figure>' +
+        "<time>" + escN(p.d) + '<span class="cat">' + escN(p.c || "News") + "</span></time>" +
+        "<h4>" + escN(p.t) + "</h4></a>";
+    }).join("");
+    newsFb.hidden = !withImg.length;
+    if (newsList && rest.length) {
+      newsList.insertAdjacentHTML("afterbegin", rest.map(function (p) {
+        return '<li class="rv"><time>' + escN(p.d.slice(0, 7)) + '</time><span class="cat">' + escN(p.c || "News") + "</span>" +
+          '<p><a href="' + escN(p.u) + '" target="_blank" rel="noopener">' + escN(p.t) + "</a></p></li>";
+      }).join(""));
+    }
+    observeReveal($$(".rv", newsFb).concat(newsList ? $$(".rv", newsList).slice(0, rest.length) : []));
+  }
 })();
 
 /* 문의 폼 (FormSubmit → armula@hongik.ac.kr) */
