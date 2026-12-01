@@ -51,9 +51,9 @@ def title_of(p):
 
 
 PREFIX = re.compile(r"^\s*(SPD\s*Lab\.?|SPD\s*LAB\.?)\s*[-_:·.]*\s*", re.I)
-CATS = [("Award", r"수상|대상|장관상|표창|어워드|award"), ("Book", r"아카이브|발간|저서|전자책|책자"),
+CATS = [("Award", r"수상|디자인대상|장관상|표창|어워드|award"), ("Book", r"아카이브|발간|저서|전자책|책자"),
         ("Forum", r"포럼|forum"), ("Seminar", r"세미나|seminar|심포지엄"), ("Workshop", r"워크샵|워크숍|workshop"),
-        ("Degree", r"학위|졸업|입학|박사과정|석사과정"), ("Talk", r"발제|특강|강연|강의|발표"), ("MOU", r"협약|MOU"),
+        ("Degree", r"학위|졸업|입학|박사과정|석사과정|논문 공개심사|공개심사"), ("Talk", r"발제|특강|강연|강의|발표"), ("MOU", r"협약|MOU"),
         ("Field Trip", r"답사"), ("Project", r"프로젝트|실험실|공모|용역")]
 
 
