@@ -54,7 +54,7 @@ PREFIX = re.compile(r"^\s*(SPD\s*Lab\.?|SPD\s*LAB\.?)\s*[-_:·.]*\s*", re.I)
 CATS = [("Award", r"수상|대상|장관상|표창|어워드|award"), ("Book", r"아카이브|발간|저서|전자책|책자"),
         ("Forum", r"포럼|forum"), ("Seminar", r"세미나|seminar|심포지엄"), ("Workshop", r"워크샵|워크숍|workshop"),
         ("Degree", r"학위|졸업|입학|박사과정|석사과정"), ("Talk", r"발제|특강|강연|강의|발표"), ("MOU", r"협약|MOU"),
-        ("Project", r"프로젝트|실험실|공모|용역")]
+        ("Field Trip", r"답사"), ("Project", r"프로젝트|실험실|공모|용역")]
 
 
 def headline_of(p, limit=80):
@@ -67,14 +67,15 @@ def headline_of(p, limit=80):
     t = PREFIX.sub("", lines[0]).strip(" -–—·:|\"'“”_")
     if len(t) < 16 and len(lines) > 1:
         t = (t + " " + lines[1]).strip()
-    t = t or title_of(p)
+    t = re.sub(r"\s+", " ", t) or title_of(p)
     return t if len(t) <= limit else t[:limit - 1].rstrip() + "…"
 
 
 def category_of(p):
-    msg = p.get("message") or ""
+    """분류는 제목(첫 줄)으로만 정한다. 본문 전체로 찾으면 덧붙인 말 때문에 엉뚱하게 잡힌다."""
+    head = headline_of(p, limit=200)
     for name, pat in CATS:
-        if re.search(pat, msg, re.I):
+        if re.search(pat, head, re.I):
             return name
     return "News"
 
