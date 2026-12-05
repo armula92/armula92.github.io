@@ -1,7 +1,7 @@
 """Parse the two Facebook book PDFs into posts.json (reading order aware, both layouts)."""
 import fitz, re, json, collections, sys
 
-SRC = "/Users/armula/Library/CloudStorage/GoogleDrive-armula@gmail.com/내 드라이브/이현성교수 연구실/armula facebook/"
+SRC = "/Users/armula/Library/CloudStorage/GoogleDrive-armula@gmail.com/내 드라이브/[랩]/이현성교수 연구실/armula facebook/"
 OUT = "./"  # posts.json is written to the current folder
 DATE = re.compile(r"^(\d{4})/(\d{2})/(\d{2})$")
 DOMAIN = re.compile(r"^(?:https?://)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/\S*)?$", re.I)
