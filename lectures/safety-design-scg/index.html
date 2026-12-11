@@ -282,6 +282,8 @@ em,.slide em,.on-photo em,.accent em,.dark em{color:inherit!important;background
 .sbd-cover .sbd-series{position:absolute;right:5px;bottom:24px;writing-mode:vertical-rl;text-orientation:sideways;font-size:25px;font-weight:400;line-height:1;letter-spacing:-.01em;color:#2B2B2B;white-space:nowrap}
 .sbd-cover .sbd-series b{font-weight:700}
 /* /sbd-cover */
+/* 홈페이지 게시본: 애니메이션, 전환 모두 끔 */
+*,*::before,*::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -489,7 +491,7 @@ em,.slide em,.on-photo em,.accent em,.dark em{color:inherit!important;background
   var stage=document.getElementById('stage'), hud=document.getElementById('hud');
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   var N=slides.length, cur=-1, step=0, scale=1, running=[], gotoBuf='';
-  var STATIC=/[?&]static/.test(location.search);
+  var STATIC=true; /* 홈페이지 게시본: 애니메이션 없이 정지 화면 */
   if(STATIC) document.body.classList.add('static');
   var EASE='cubic-bezier(.65,0,.35,1)';
 

@@ -430,7 +430,9 @@ em,.slide em,.on-photo em,.accent em,.dark em{color:inherit!important;background
 </section>
 
 <section class="slide" data-trans="push" data-src="p15">
-  <style>.cmp{width:100%;border-collapse:collapse;font-size:29px;line-height:1.35}.cmp th{text-align:left;font-size:34px;font-weight:700;padding:0 0 18px;border-bottom:2px solid var(--ink)}.cmp td{padding:15px 0;border-bottom:1px solid var(--line2);color:var(--ink2)}.cmp td:last-child{color:var(--ink);font-weight:600}.cmp td:first-child,.cmp th:first-child{width:50%}</style>
+  <style>.cmp{width:100%;border-collapse:collapse;font-size:29px;line-height:1.35}.cmp th{text-align:left;font-size:34px;font-weight:700;padding:0 0 18px;border-bottom:2px solid var(--ink)}.cmp td{padding:15px 0;border-bottom:1px solid var(--line2);color:var(--ink2)}.cmp td:last-child{color:var(--ink);font-weight:600}.cmp td:first-child,.cmp th:first-child{width:50%}/* 홈페이지 게시본: 애니메이션, 전환 모두 끔 */
+*,*::before,*::after{animation:none!important;transition:none!important}
+</style>
   <div class="wrap" style="display:grid;grid-template-columns:560px 1fr;gap:96px;align-items:center">
     <div>
       <div class="kicker b" style="--d:.2s">PLANNING AND TACTICS</div>
@@ -704,7 +706,7 @@ em,.slide em,.on-photo em,.accent em,.dark em{color:inherit!important;background
   var stage=document.getElementById('stage'), hud=document.getElementById('hud');
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   var N=slides.length, cur=-1, step=0, scale=1, running=[], gotoBuf='';
-  var STATIC=/[?&]static/.test(location.search);
+  var STATIC=true; /* 홈페이지 게시본: 애니메이션 없이 정지 화면 */
   if(STATIC) document.body.classList.add('static');
   var EASE='cubic-bezier(.65,0,.35,1)';
 
