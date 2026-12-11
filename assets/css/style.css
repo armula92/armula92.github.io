@@ -446,6 +446,8 @@ section { position: relative; }
 .course-past::before { content: ""; width: 6px; height: 6px; background: var(--ink-3); align-self: center; transition: background .25s; }
 .course-past:hover, .course-past:hover span { color: var(--orange); }
 .course-past:hover::before { background: var(--orange); }
+.course-past.long { flex-wrap: nowrap; line-height: 1.6; }
+.course-past.long::before { flex: none; align-self: flex-start; margin-top: 7px; }
 .course svg { width: 44px; height: 44px; color: var(--ink); margin-bottom: 22px; }
 .course b { font-size: 17px; font-weight: 600; letter-spacing: normal; line-height: 1.4; }
 .course span { font-size: 11px; letter-spacing: normal; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
